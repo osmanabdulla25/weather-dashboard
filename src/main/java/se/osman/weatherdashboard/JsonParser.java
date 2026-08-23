@@ -55,4 +55,38 @@ public final class JsonParser {
     private ParseException error(String message) {
         return new ParseException(message + " at position " + pos);
     }
+
+    private Double parseNumber() {
+        int start = pos;
+        if (peek() == '-') {
+            pos++;
+        }
+        if (!consumeDigits()) {
+            throw error("Expected digit");
+        }
+        if (pos < text.length() && text.charAt(pos) == '.') {
+            pos++;
+            if (!consumeDigits()) {
+                throw error("Expected digit after decimal point");
+            }
+        }
+        if (pos < text.length() && (text.charAt(pos) == 'e' || text.charAt(pos) == 'E')) {
+            pos++;
+            if (pos < text.length() && (text.charAt(pos) == '+' || text.charAt(pos) == '-')) {
+                pos++;
+            }
+            if (!consumeDigits()) {
+                throw error("Expected digit in exponent");
+            }
+        }
+        return Double.parseDouble(text.substring(start, pos));
+    }
+
+    private boolean consumeDigits() {
+        int start = pos;
+        while (pos < text.length() && Character.isDigit(text.charAt(pos))) {
+            pos++;
+        }
+        return pos > start;
+    }
 }
