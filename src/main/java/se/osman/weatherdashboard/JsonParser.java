@@ -89,4 +89,53 @@ public final class JsonParser {
         }
         return pos > start;
     }
+
+    private String parseString() {
+        expect('"');
+        StringBuilder sb = new StringBuilder();
+        while (true) {
+            char c = peek();
+            pos++;
+            if (c == '"') {
+                return sb.toString();
+            }
+            if (c == '\\') {
+                char escape = peek();
+                pos++;
+                switch (escape) {
+                    case '"' -> sb.append('"');
+                    case '\\' -> sb.append('\\');
+                    case '/' -> sb.append('/');
+                    case 'b' -> sb.append('\b');
+                    case 'f' -> sb.append('\f');
+                    case 'n' -> sb.append('\n');
+                    case 'r' -> sb.append('\r');
+                    case 't' -> sb.append('\t');
+                    case 'u' -> sb.append(parseUnicodeEscape());
+                    default -> throw error("Invalid escape character '" + escape + "'");
+                }
+            } else if (c < 0x20) {
+                throw error("Unescaped control character in string");
+            } else {
+                sb.append(c);
+            }
+        }
+    }
+
+    /** Reads the four hex digits following a backslash-u escape. */
+    private char parseUnicodeEscape() {
+        if (pos + 4 > text.length()) {
+            throw error("Truncated unicode escape");
+        }
+        int value = 0;
+        for (int i = 0; i < 4; i++) {
+            int digit = Character.digit(text.charAt(pos + i), 16);
+            if (digit < 0) {
+                throw error("Invalid hex digit in unicode escape");
+            }
+            value = value * 16 + digit;
+        }
+        pos += 4;
+        return (char) value;
+    }
 }
