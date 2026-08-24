@@ -138,4 +138,20 @@ public final class JsonParser {
         pos += 4;
         return (char) value;
     }
+
+    private Object parseLiteral() {
+        if (text.startsWith("true", pos)) {
+            pos += 4;
+            return Boolean.TRUE;
+        }
+        if (text.startsWith("false", pos)) {
+            pos += 5;
+            return Boolean.FALSE;
+        }
+        if (text.startsWith("null", pos)) {
+            pos += 4;
+            return null;
+        }
+        throw error("Unexpected character '" + peek() + "'");
+    }
 }
