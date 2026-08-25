@@ -215,4 +215,23 @@ public final class JsonParser {
             pos++;
         }
     }
+
+    /**
+     * Parses a complete JSON document.
+     *
+     * @param json the JSON text
+     * @return the parsed value (Map, List, Double, String, Boolean or null)
+     * @throws ParseException if the text is not valid JSON
+     */
+    public static Object parse(String json) {
+        if (json == null) {
+            throw new ParseException("Input is null");
+        }
+        JsonParser parser = new JsonParser(json);
+        Object value = parser.parseValue();
+        if (parser.pos != json.length()) {
+            throw parser.error("Unexpected trailing data");
+        }
+        return value;
+    }
 }
