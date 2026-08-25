@@ -154,4 +154,65 @@ public final class JsonParser {
         }
         throw error("Unexpected character '" + peek() + "'");
     }
+
+    private Object parseValue() {
+        skipWhitespace();
+        char c = peek();
+        Object value = switch (c) {
+            case '{' -> parseObject();
+            case '[' -> parseArray();
+            case '"' -> parseString();
+            default -> (c == '-' || Character.isDigit(c)) ? parseNumber() : parseLiteral();
+        };
+        skipWhitespace();
+        return value;
+    }
+
+    private Map<String, Object> parseObject() {
+        expect('{');
+        Map<String, Object> result = new LinkedHashMap<>();
+        skipWhitespace();
+        if (peek() == '}') {
+            pos++;
+            return result;
+        }
+        while (true) {
+            skipWhitespace();
+            String key = parseString();
+            skipWhitespace();
+            expect(':');
+            result.put(key, parseValue());
+            char next = peek();
+            if (next == '}') {
+                pos++;
+                return result;
+            }
+            if (next != ',') {
+                throw error("Expected ',' or '}' in object");
+            }
+            pos++;
+        }
+    }
+
+    private List<Object> parseArray() {
+        expect('[');
+        List<Object> result = new ArrayList<>();
+        skipWhitespace();
+        if (peek() == ']') {
+            pos++;
+            return result;
+        }
+        while (true) {
+            result.add(parseValue());
+            char next = peek();
+            if (next == ']') {
+                pos++;
+                return result;
+            }
+            if (next != ',') {
+                throw error("Expected ',' or ']' in array");
+            }
+            pos++;
+        }
+    }
 }
