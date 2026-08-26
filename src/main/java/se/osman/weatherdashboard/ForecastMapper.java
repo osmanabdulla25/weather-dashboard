@@ -33,4 +33,18 @@ public final class ForecastMapper {
         Object value = index < values.size() ? values.get(index) : null;
         return value instanceof Number n ? n.doubleValue() : Double.NaN;
     }
+
+    static List<DailyForecast> toDaily(Map<String, Object> daily) {
+        List<Object> dates = array(daily, "time");
+        List<Object> max = array(daily, "temperature_2m_max");
+        List<Object> min = array(daily, "temperature_2m_min");
+        List<Object> precipitation = array(daily, "precipitation_sum");
+
+        List<DailyForecast> result = new ArrayList<>(dates.size());
+        for (int i = 0; i < dates.size(); i++) {
+            LocalDate date = LocalDate.parse((String) dates.get(i));
+            result.add(new DailyForecast(date, number(max, i), number(min, i), number(precipitation, i)));
+        }
+        return result;
+    }
 }
