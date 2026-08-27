@@ -61,4 +61,24 @@ public final class ForecastMapper {
         }
         return result;
     }
+
+    /**
+     * Parses a forecast response.
+     *
+     * @throws IllegalArgumentException if the JSON is malformed or the API reported an error
+     */
+    public static Forecast fromJson(String json) {
+        Map<String, Object> root = object(JsonParser.parse(json), "root");
+        if (Boolean.TRUE.equals(root.get("error"))) {
+            throw new IllegalArgumentException("API error: " + root.getOrDefault("reason", "unknown"));
+        }
+        String timezone = root.get("timezone") instanceof String tz ? tz : "GMT";
+        List<DailyForecast> daily = root.containsKey("daily")
+                ? toDaily(object(root.get("daily"), "daily"))
+                : List.of();
+        List<HourlyReading> hourly = root.containsKey("hourly")
+                ? toHourly(object(root.get("hourly"), "hourly"))
+                : List.of();
+        return new Forecast(timezone, daily, hourly);
+    }
 }
