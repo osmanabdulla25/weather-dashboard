@@ -47,4 +47,18 @@ public final class ForecastMapper {
         }
         return result;
     }
+
+    static List<HourlyReading> toHourly(Map<String, Object> hourly) {
+        List<Object> times = array(hourly, "time");
+        List<Object> temperature = array(hourly, "temperature_2m");
+        List<Object> precipitation = array(hourly, "precipitation");
+        List<Object> wind = array(hourly, "wind_speed_10m");
+
+        List<HourlyReading> result = new ArrayList<>(times.size());
+        for (int i = 0; i < times.size(); i++) {
+            LocalDateTime time = LocalDateTime.parse((String) times.get(i));
+            result.add(new HourlyReading(time, number(temperature, i), number(precipitation, i), number(wind, i)));
+        }
+        return result;
+    }
 }
