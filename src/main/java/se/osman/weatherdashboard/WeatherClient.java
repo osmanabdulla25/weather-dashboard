@@ -21,4 +21,18 @@ public class WeatherClient {
         return String.format(Locale.ROOT, "%s?latitude=%.4f&longitude=%.4f&hourly=%s&daily=%s&timezone=auto",
                 BASE_URL, coordinates.latitude(), coordinates.longitude(), HOURLY, DAILY);
     }
+
+    /**
+     * Fetches the forecast for the given position.
+     *
+     * @throws WeatherException if the request fails or the response cannot be parsed
+     */
+    public Forecast fetch(Coordinates coordinates) throws WeatherException {
+        String body = fetcher.get(buildUrl(coordinates));
+        try {
+            return ForecastMapper.fromJson(body);
+        } catch (RuntimeException e) {
+            throw new WeatherException("Could not understand the forecast response: " + e.getMessage(), e);
+        }
+    }
 }
