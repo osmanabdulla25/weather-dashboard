@@ -1,0 +1,32 @@
+package se.osman.weatherdashboard;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
+
+/** Simple aggregations over forecast data. Missing (NaN) values are ignored. */
+public final class WeatherStats {
+
+    /** A day with at least this much precipitation (mm) counts as rainy. */
+    public static final double RAINY_DAY_THRESHOLD_MM = 1.0;
+
+    private WeatherStats() {
+    }
+
+    /** Lowest daily minimum temperature. */
+    public static OptionalDouble minTemperature(List<DailyForecast> days) {
+        return days.stream()
+                .mapToDouble(DailyForecast::minTemperature)
+                .filter(v -> !Double.isNaN(v))
+                .min();
+    }
+
+    /** Highest daily maximum temperature. */
+    public static OptionalDouble maxTemperature(List<DailyForecast> days) {
+        return days.stream()
+                .mapToDouble(DailyForecast::maxTemperature)
+                .filter(v -> !Double.isNaN(v))
+                .max();
+    }
+}
