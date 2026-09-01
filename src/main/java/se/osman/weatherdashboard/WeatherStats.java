@@ -29,4 +29,12 @@ public final class WeatherStats {
                 .filter(v -> !Double.isNaN(v))
                 .max();
     }
+
+    /** Average of all hourly temperatures. */
+    public static OptionalDouble averageTemperature(List<HourlyReading> hours) {
+        return hours.stream()
+                .mapToDouble(HourlyReading::temperature)
+                .filter(v -> !Double.isNaN(v))
+                .average();
+    }
 }
