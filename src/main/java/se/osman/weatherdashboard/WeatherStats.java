@@ -37,4 +37,19 @@ public final class WeatherStats {
                 .filter(v -> !Double.isNaN(v))
                 .average();
     }
+
+    /** Number of days with at least {@link #RAINY_DAY_THRESHOLD_MM} of precipitation. */
+    public static long rainyDays(List<DailyForecast> days) {
+        return days.stream()
+                .filter(d -> d.precipitationSum() >= RAINY_DAY_THRESHOLD_MM)
+                .count();
+    }
+
+    /** Sum of the daily precipitation in mm. */
+    public static double totalPrecipitation(List<DailyForecast> days) {
+        return days.stream()
+                .mapToDouble(DailyForecast::precipitationSum)
+                .filter(v -> !Double.isNaN(v))
+                .sum();
+    }
 }
