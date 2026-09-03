@@ -52,4 +52,11 @@ public final class WeatherStats {
                 .filter(v -> !Double.isNaN(v))
                 .sum();
     }
+
+    /** The hour with the highest wind speed, or empty if there is no wind data. */
+    public static Optional<HourlyReading> windiestHour(List<HourlyReading> hours) {
+        return hours.stream()
+                .filter(h -> !Double.isNaN(h.windSpeed()))
+                .max(Comparator.comparingDouble(HourlyReading::windSpeed));
+    }
 }
