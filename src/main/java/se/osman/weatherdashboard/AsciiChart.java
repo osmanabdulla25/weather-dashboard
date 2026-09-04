@@ -25,4 +25,19 @@ public class AsciiChart {
         }
         this.width = width;
     }
+
+    /**
+     * Scales {@code value} to a bar length between 1 and {@code width}.
+     * NaN gives an empty bar and a flat range gives full bars.
+     */
+    int barLength(double value, double min, double max) {
+        if (Double.isNaN(value)) {
+            return 0;
+        }
+        if (max <= min) {
+            return width;
+        }
+        double fraction = (value - min) / (max - min);
+        return 1 + (int) Math.round(fraction * (width - 1));
+    }
 }
