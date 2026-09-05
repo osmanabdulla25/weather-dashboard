@@ -40,4 +40,28 @@ public class AsciiChart {
         double fraction = (value - min) / (max - min);
         return 1 + (int) Math.round(fraction * (width - 1));
     }
+
+    /** Renders one line per day. The bars are relative to the coldest and warmest day. */
+    public String render(List<DailyForecast> days, TemperatureUnit unit) {
+        if (days.isEmpty()) {
+            return "(no data)" + System.lineSeparator();
+        }
+        double min = days.stream().mapToDouble(DailyForecast::maxTemperature)
+                .filter(v -> !Double.isNaN(v)).min().orElse(0);
+        double max = days.stream().mapToDouble(DailyForecast::maxTemperature)
+                .filter(v -> !Double.isNaN(v)).max().orElse(0);
+
+        StringBuilder sb = new StringBuilder();
+        for (DailyForecast day : days) {
+            int length = barLength(day.maxTemperature(), min, max);
+            sb.append(DAY_FORMAT.format(day.date()))
+                    .append(" | ")
+                    .append(String.valueOf(BAR).repeat(length))
+                    .append(" ".repeat(width - length))
+                    .append(' ')
+                    .append(unit.format(day.maxTemperature()))
+                    .append(System.lineSeparator());
+        }
+        return sb.toString();
+    }
 }
