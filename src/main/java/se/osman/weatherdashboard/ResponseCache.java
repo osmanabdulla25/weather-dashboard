@@ -35,4 +35,21 @@ public class ResponseCache<V> {
         this.ttlMillis = ttl.toMillis();
         this.clock = clock;
     }
+
+    public synchronized void put(String key, V value) {
+        entries.put(key, new Entry<>(value, clock.getAsLong() + ttlMillis));
+    }
+
+    /** Returns the cached value, or empty if it is missing or has expired. */
+    public synchronized Optional<V> get(String key) {
+        Entry<V> entry = entries.get(key);
+        if (entry == null) {
+            return Optional.empty();
+        }
+        if (clock.getAsLong() >= entry.expiresAt()) {
+            entries.remove(key);
+            return Optional.empty();
+        }
+        return Optional.ofNullable(entry.value());
+    }
 }
