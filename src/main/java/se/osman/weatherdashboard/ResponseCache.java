@@ -52,4 +52,20 @@ public class ResponseCache<V> {
         }
         return Optional.ofNullable(entry.value());
     }
+
+    /** Removes all expired entries. */
+    public synchronized void evictExpired() {
+        long now = clock.getAsLong();
+        entries.values().removeIf(entry -> now >= entry.expiresAt());
+    }
+
+    /** Number of entries that are still valid. */
+    public synchronized int size() {
+        evictExpired();
+        return entries.size();
+    }
+
+    public synchronized void clear() {
+        entries.clear();
+    }
 }
