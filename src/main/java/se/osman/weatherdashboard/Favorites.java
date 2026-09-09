@@ -45,4 +45,25 @@ public class Favorites {
         }
         Files.write(file, cities, StandardCharsets.UTF_8);
     }
+
+    /** Adds a city, ignoring case for duplicates. Returns false if it was already a favourite. */
+    public boolean add(String city) {
+        if (contains(city)) {
+            return false;
+        }
+        return cities.add(city.strip());
+    }
+
+    /** Removes a city, ignoring case. Returns false if it was not a favourite. */
+    public boolean remove(String city) {
+        return cities.removeIf(c -> c.equalsIgnoreCase(city.strip()));
+    }
+
+    public boolean contains(String city) {
+        return cities.stream().anyMatch(c -> c.equalsIgnoreCase(city.strip()));
+    }
+
+    public List<String> list() {
+        return new ArrayList<>(cities);
+    }
 }
