@@ -23,4 +23,26 @@ public class Favorites {
     public static Path defaultLocation() {
         return Path.of(System.getProperty("user.home"), ".weather-dashboard", "favorites.txt");
     }
+
+    /** Loads favourites from disk. A missing file simply means no favourites yet. */
+    public void load() throws IOException {
+        cities.clear();
+        if (!Files.exists(file)) {
+            return;
+        }
+        for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+            String city = line.strip();
+            if (!city.isEmpty() && !city.startsWith("#")) {
+                cities.add(city);
+            }
+        }
+    }
+
+    public void save() throws IOException {
+        Path parent = file.toAbsolutePath().getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        Files.write(file, cities, StandardCharsets.UTF_8);
+    }
 }
