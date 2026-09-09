@@ -29,4 +29,15 @@ public class DashboardApp {
         this.favorites = favorites;
         this.out = out;
     }
+
+    void printUsage() {
+        out.println("Weather Dashboard - commands:");
+        out.println("  forecast <city>          show forecast, stats and chart");
+        out.println("  compare <city> <city>    compare two cities (use a comma for names with spaces)");
+        out.println("  fav add|remove <city>    manage favourite cities");
+        out.println("  fav list                 list favourite cities");
+        out.println("  unit C|F                 switch temperature unit");
+        out.println("  help                     show this help");
+        out.println("  quit                     exit");
+    }
 }
