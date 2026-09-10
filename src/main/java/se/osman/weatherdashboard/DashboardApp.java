@@ -40,4 +40,31 @@ public class DashboardApp {
         out.println("  help                     show this help");
         out.println("  quit                     exit");
     }
+
+    private City resolve(String name) throws WeatherException {
+        return geocoding.search(name)
+                .orElseThrow(() -> new WeatherException("No city found matching '" + name + "'"));
+    }
+
+    private String format(OptionalDouble celsius) {
+        return celsius.isPresent() ? unit.format(celsius.getAsDouble()) : "n/a";
+    }
+
+    private void forecast(String name) throws WeatherException {
+        City city = resolve(name);
+        Forecast forecast = weather.fetch(city.coordinates());
+        List<DailyForecast> days = forecast.daily();
+
+        out.printf("%n%s (%s)%n", city.displayName(), forecast.timezone());
+        out.printf("  Min / max:        %s / %s%n",
+                format(WeatherStats.minTemperature(days)), format(WeatherStats.maxTemperature(days)));
+        out.printf("  Average (hourly): %s%n", format(WeatherStats.averageTemperature(forecast.hourly())));
+        out.printf(Locale.ROOT, "  Rainy days:       %d of %d (%.1f mm total)%n",
+                WeatherStats.rainyDays(days), days.size(), WeatherStats.totalPrecipitation(days));
+        WeatherStats.windiestHour(forecast.hourly()).ifPresent(hour ->
+                out.printf(Locale.ROOT, "  Windiest hour:    %s (%.1f km/h)%n",
+                        HOUR_FORMAT.format(hour.time()), hour.windSpeed()));
+        out.println();
+        out.print(new AsciiChart(CHART_WIDTH).render(days, unit));
+    }
 }
