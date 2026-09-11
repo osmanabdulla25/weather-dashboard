@@ -67,4 +67,31 @@ public class DashboardApp {
         out.println();
         out.print(new AsciiChart(CHART_WIDTH).render(days, unit));
     }
+
+    private void compare(String arguments) throws WeatherException {
+        String[] names = arguments.contains(",") ? arguments.split("\\s*,\\s*") : arguments.split("\\s+");
+        if (names.length != 2 || names[0].isBlank() || names[1].isBlank()) {
+            throw new IllegalArgumentException("Usage: compare <city> <city>");
+        }
+        City first = resolve(names[0]);
+        City second = resolve(names[1]);
+        Forecast a = weather.fetch(first.coordinates());
+        Forecast b = weather.fetch(second.coordinates());
+
+        String row = "%-18s %12s %12s%n";
+        out.printf("%n" + row, "", first.name(), second.name());
+        out.printf(row, "Min temperature", format(WeatherStats.minTemperature(a.daily())),
+                format(WeatherStats.minTemperature(b.daily())));
+        out.printf(row, "Max temperature", format(WeatherStats.maxTemperature(a.daily())),
+                format(WeatherStats.maxTemperature(b.daily())));
+        out.printf(row, "Average", format(WeatherStats.averageTemperature(a.hourly())),
+                format(WeatherStats.averageTemperature(b.hourly())));
+        out.printf(row, "Rainy days", WeatherStats.rainyDays(a.daily()), WeatherStats.rainyDays(b.daily()));
+
+        double avgA = WeatherStats.averageTemperature(a.hourly()).orElse(Double.NaN);
+        double avgB = WeatherStats.averageTemperature(b.hourly()).orElse(Double.NaN);
+        if (!Double.isNaN(avgA) && !Double.isNaN(avgB) && avgA != avgB) {
+            out.printf("%n%s will be warmer on average.%n", avgA > avgB ? first.name() : second.name());
+        }
+    }
 }
