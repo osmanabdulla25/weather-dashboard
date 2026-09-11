@@ -94,4 +94,49 @@ public class DashboardApp {
             out.printf("%n%s will be warmer on average.%n", avgA > avgB ? first.name() : second.name());
         }
     }
+
+    private void favorites(String arguments) throws WeatherException {
+        String[] parts = arguments.split("\\s+", 2);
+        String action = parts[0].toLowerCase(Locale.ROOT);
+        String city = parts.length > 1 ? parts[1].strip() : "";
+        switch (action) {
+            case "", "list" -> {
+                List<String> all = favorites.list();
+                if (all.isEmpty()) {
+                    out.println("No favourites yet. Add one with 'fav add <city>'.");
+                }
+                all.forEach(c -> out.println("  * " + c));
+            }
+            case "add" -> {
+                String name = resolve(requireCity(city)).name();
+                out.println(favorites.add(name) ? "Added " + name : name + " is already a favourite");
+                saveFavorites();
+            }
+            case "remove" -> {
+                out.println(favorites.remove(requireCity(city)) ? "Removed " + city : city + " is not a favourite");
+                saveFavorites();
+            }
+            default -> throw new IllegalArgumentException("Usage: fav add|remove <city> or fav list");
+        }
+    }
+
+    private String requireCity(String city) {
+        if (city.isBlank()) {
+            throw new IllegalArgumentException("Please give a city name");
+        }
+        return city;
+    }
+
+    private void saveFavorites() {
+        try {
+            favorites.save();
+        } catch (IOException e) {
+            out.println("Warning: could not save favourites (" + e.getMessage() + ")");
+        }
+    }
+
+    private void setUnit(String arguments) {
+        unit = TemperatureUnit.parse(arguments);
+        out.println("Temperatures are now shown in " + unit.symbol());
+    }
 }
