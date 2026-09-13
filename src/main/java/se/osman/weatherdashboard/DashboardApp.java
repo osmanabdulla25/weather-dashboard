@@ -139,4 +139,37 @@ public class DashboardApp {
         unit = TemperatureUnit.parse(arguments);
         out.println("Temperatures are now shown in " + unit.symbol());
     }
+
+    /**
+     * Executes a single command line.
+     *
+     * @return false if the user asked to quit
+     */
+    boolean execute(String line) {
+        String trimmed = line.strip();
+        if (trimmed.isEmpty()) {
+            return true;
+        }
+        String[] parts = trimmed.split("\\s+", 2);
+        String command = parts[0].toLowerCase(Locale.ROOT);
+        String arguments = parts.length > 1 ? parts[1].strip() : "";
+        try {
+            switch (command) {
+                case "forecast" -> forecast(requireCity(arguments));
+                case "compare" -> compare(arguments);
+                case "fav" -> favorites(arguments);
+                case "unit" -> setUnit(arguments);
+                case "help" -> printUsage();
+                case "quit", "exit" -> {
+                    return false;
+                }
+                default -> out.println("Unknown command '" + command + "', type 'help' for a list");
+            }
+        } catch (WeatherException e) {
+            out.println("Error: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            out.println(e.getMessage());
+        }
+        return true;
+    }
 }
