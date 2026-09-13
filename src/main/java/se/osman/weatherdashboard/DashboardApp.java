@@ -172,4 +172,32 @@ public class DashboardApp {
         }
         return true;
     }
+
+    public static void main(String[] args) throws IOException {
+        Fetcher fetcher = new CachingFetcher(new HttpFetcher(), new ResponseCache<>(Duration.ofMinutes(10)));
+        Favorites favorites = new Favorites(Favorites.defaultLocation());
+        try {
+            favorites.load();
+        } catch (IOException e) {
+            System.err.println("Could not load favourites: " + e.getMessage());
+        }
+        DashboardApp app = new DashboardApp(
+                new GeocodingClient(fetcher), new WeatherClient(fetcher), favorites, System.out);
+
+        if (args.length > 0) {
+            app.execute(String.join(" ", args));
+            return;
+        }
+
+        app.printUsage();
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        while (true) {
+            System.out.print("> ");
+            String line = in.readLine();
+            if (line == null || !app.execute(line)) {
+                break;
+            }
+        }
+        System.out.println("Bye!");
+    }
 }
