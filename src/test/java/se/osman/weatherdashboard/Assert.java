@@ -52,4 +52,33 @@ public final class Assert {
         }
         throw new AssertionError("expected " + type.getSimpleName() + " to be thrown");
     }
+
+    /**
+     * Runs every static, parameterless method whose name starts with {@code test}.
+     *
+     * @return the number of failed tests
+     */
+    public static int runAll(Class<?> testClass) {
+        Method[] methods = testClass.getDeclaredMethods();
+        Arrays.sort(methods, Comparator.comparing(Method::getName));
+        int failures = 0;
+        for (Method method : methods) {
+            if (!method.getName().startsWith("test") || method.getParameterCount() != 0
+                    || !Modifier.isStatic(method.getModifiers())) {
+                continue;
+            }
+            method.setAccessible(true);
+            try {
+                method.invoke(null);
+                System.out.println("  PASS " + method.getName());
+            } catch (InvocationTargetException e) {
+                failures++;
+                System.out.println("  FAIL " + method.getName() + ": " + e.getCause());
+            } catch (IllegalAccessException e) {
+                failures++;
+                System.out.println("  FAIL " + method.getName() + ": could not invoke (" + e + ")");
+            }
+        }
+        return failures;
+    }
 }
