@@ -24,4 +24,13 @@ public final class JsonParserTest {
         assertEquals(3.0, map.get("count"));
         assertEquals(List.of("name", "count"), List.copyOf(map.keySet()));
     }
+
+    private static void testParsesNestedArraysAndObjects() {
+        Map<?, ?> map = (Map<?, ?>) JsonParser.parse(" { \"a\" : [1, [2, 3], {\"b\": []}], \"c\": {} } ");
+        List<?> a = (List<?>) map.get("a");
+        assertEquals(3, a.size());
+        assertEquals(List.of(2.0, 3.0), a.get(1));
+        assertEquals(Map.of("b", List.of()), a.get(2));
+        assertEquals(Map.of(), map.get("c"));
+    }
 }
