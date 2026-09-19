@@ -33,4 +33,11 @@ public final class JsonParserTest {
         assertEquals(Map.of("b", List.of()), a.get(2));
         assertEquals(Map.of(), map.get("c"));
     }
+
+    private static void testParsesNumbers() {
+        assertEquals(-12.5, JsonParser.parse("-12.5"));
+        assertEquals(0.0, JsonParser.parse("0"));
+        assertEquals(1500.0, JsonParser.parse("1.5e3"));
+        assertEquals(0.025, JsonParser.parse("2.5E-2"));
+    }
 }
