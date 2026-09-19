@@ -40,4 +40,11 @@ public final class JsonParserTest {
         assertEquals(1500.0, JsonParser.parse("1.5e3"));
         assertEquals(0.025, JsonParser.parse("2.5E-2"));
     }
+
+    private static void testParsesStringEscapes() {
+        assertEquals("line\nbreak", JsonParser.parse("\"line\\nbreak\""));
+        assertEquals("tab\there", JsonParser.parse("\"tab\\there\""));
+        assertEquals("quote \" and \\ slash /", JsonParser.parse("\"quote \\\" and \\\\ slash \\/\""));
+        assertEquals("Göteborg", JsonParser.parse("\"G\\u00f6teborg\""));
+    }
 }
