@@ -47,4 +47,13 @@ public final class JsonParserTest {
         assertEquals("quote \" and \\ slash /", JsonParser.parse("\"quote \\\" and \\\\ slash \\/\""));
         assertEquals("Göteborg", JsonParser.parse("\"G\\u00f6teborg\""));
     }
+
+    private static void testParsesLiterals() {
+        assertEquals(Boolean.TRUE, JsonParser.parse("true"));
+        assertEquals(Boolean.FALSE, JsonParser.parse("false"));
+        assertEquals(null, JsonParser.parse("null"));
+        List<?> list = (List<?>) JsonParser.parse("[true, null, false]");
+        assertEquals(3, list.size());
+        assertEquals(null, list.get(1));
+    }
 }
