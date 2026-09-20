@@ -56,4 +56,15 @@ public final class JsonParserTest {
         assertEquals(3, list.size());
         assertEquals(null, list.get(1));
     }
+
+    private static void testRejectsMalformedInput() {
+        assertThrows(JsonParser.ParseException.class, () -> JsonParser.parse(""));
+        assertThrows(JsonParser.ParseException.class, () -> JsonParser.parse("{\"a\": 1"));
+        assertThrows(JsonParser.ParseException.class, () -> JsonParser.parse("[1, 2,]"));
+        assertThrows(JsonParser.ParseException.class, () -> JsonParser.parse("{\"a\" 1}"));
+        assertThrows(JsonParser.ParseException.class, () -> JsonParser.parse("\"unterminated"));
+        assertThrows(JsonParser.ParseException.class, () -> JsonParser.parse("tru"));
+        assertThrows(JsonParser.ParseException.class, () -> JsonParser.parse("1 2"));
+        assertThrows(JsonParser.ParseException.class, () -> JsonParser.parse("\"bad \\x escape\""));
+    }
 }
