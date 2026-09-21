@@ -46,4 +46,13 @@ public final class ForecastMapperTest {
         assertEquals(4.4, second.minTemperature(), 1e-9);
         assertEquals(3.2, second.precipitationSum(), 1e-9);
     }
+
+    private static void testMapsHourlyReadingsWithMissingValues() {
+        Forecast forecast = ForecastMapper.fromJson(RESPONSE);
+        assertEquals(3, forecast.hourly().size());
+        HourlyReading first = forecast.hourly().get(0);
+        assertEquals(LocalDateTime.of(2024, 5, 1, 0, 0), first.time());
+        assertEquals(10.1, first.windSpeed(), 1e-9);
+        assertTrue(Double.isNaN(forecast.hourly().get(2).temperature()), "null should map to NaN");
+    }
 }
