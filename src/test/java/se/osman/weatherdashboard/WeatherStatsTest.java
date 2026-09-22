@@ -40,4 +40,12 @@ public final class WeatherStatsTest {
     private static void testAverageTemperature() {
         assertEquals(6.0, WeatherStats.averageTemperature(HOURS).getAsDouble(), 1e-9);
     }
+
+    private static void testRainyDaysAndWindiestHour() {
+        assertEquals(2L, WeatherStats.rainyDays(DAYS));
+        assertEquals(5.2, WeatherStats.totalPrecipitation(DAYS), 1e-9);
+        Optional<HourlyReading> windiest = WeatherStats.windiestHour(HOURS);
+        assertTrue(windiest.isPresent(), "expected a windiest hour");
+        assertEquals(LocalDateTime.of(2024, 5, 1, 1, 0), windiest.get().time());
+    }
 }
