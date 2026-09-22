@@ -55,4 +55,12 @@ public final class ForecastMapperTest {
         assertEquals(10.1, first.windSpeed(), 1e-9);
         assertTrue(Double.isNaN(forecast.hourly().get(2).temperature()), "null should map to NaN");
     }
+
+    private static void testRejectsApiErrorsAndBadJson() {
+        String error = "{\"error\": true, \"reason\": \"Latitude must be in range\"}";
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> ForecastMapper.fromJson(error));
+        assertTrue(e.getMessage().contains("Latitude must be in range"), "message should contain reason");
+        assertThrows(IllegalArgumentException.class, () -> ForecastMapper.fromJson("[1, 2, 3]"));
+        assertThrows(IllegalArgumentException.class, () -> ForecastMapper.fromJson("{\"daily\": {\"time\": []}}"));
+    }
 }
