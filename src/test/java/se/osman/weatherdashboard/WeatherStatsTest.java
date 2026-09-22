@@ -36,4 +36,8 @@ public final class WeatherStatsTest {
         assertEquals(18.5, WeatherStats.maxTemperature(DAYS).getAsDouble(), 1e-9);
         assertFalse(WeatherStats.maxTemperature(List.of()).isPresent(), "empty list has no max");
     }
+
+    private static void testAverageTemperature() {
+        assertEquals(6.0, WeatherStats.averageTemperature(HOURS).getAsDouble(), 1e-9);
+    }
 }
