@@ -23,4 +23,16 @@ public final class ResponseCacheTest {
         assertEquals(Optional.of("value"), cache.get("key"));
         assertEquals(Optional.empty(), cache.get("other"));
     }
+
+    private static void testEntriesExpireAfterTtl() {
+        long[] now = {0};
+        ResponseCache<String> cache = new ResponseCache<>(Duration.ofSeconds(10), () -> now[0]);
+        cache.put("a", "1");
+        now[0] = 5_000;
+        cache.put("b", "2");
+        assertEquals(2, cache.size());
+        now[0] = 10_000;
+        assertFalse(cache.get("a").isPresent(), "a should have expired");
+        assertEquals(1, cache.size());
+    }
 }
