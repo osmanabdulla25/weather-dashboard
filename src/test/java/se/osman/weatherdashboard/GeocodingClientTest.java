@@ -33,4 +33,17 @@ public final class GeocodingClientTest {
         assertEquals(59.32938, city.get().coordinates().latitude(), 1e-9);
         assertTrue(requested[0].contains("name=Stockholm&count=1"), "unexpected URL " + requested[0]);
     }
+
+    private static void testHandlesNoResultsAndFailures() throws WeatherException {
+        GeocodingClient empty = new GeocodingClient(url -> "{\"generationtime_ms\": 0.3}");
+        assertFalse(empty.search("Nowhereville").isPresent(), "expected no match");
+
+        GeocodingClient offline = new GeocodingClient(url -> {
+            throw new WeatherException("Network down");
+        });
+        assertThrows(WeatherException.class, () -> offline.search("Stockholm"));
+
+        GeocodingClient garbage = new GeocodingClient(url -> "<html>oops</html>");
+        assertThrows(WeatherException.class, () -> garbage.search("Stockholm"));
+    }
 }
