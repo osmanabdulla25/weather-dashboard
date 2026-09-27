@@ -35,4 +35,16 @@ public final class ResponseCacheTest {
         assertFalse(cache.get("a").isPresent(), "a should have expired");
         assertEquals(1, cache.size());
     }
+
+    private static void testCachingFetcherOnlyCallsDelegateOnce() throws WeatherException {
+        int[] calls = {0};
+        Fetcher counting = url -> {
+            calls[0]++;
+            return "body of " + url;
+        };
+        Fetcher fetcher = new CachingFetcher(counting, new ResponseCache<>(Duration.ofMinutes(1)));
+        assertEquals("body of x", fetcher.get("x"));
+        assertEquals("body of x", fetcher.get("x"));
+        assertEquals(1, calls[0]);
+    }
 }
