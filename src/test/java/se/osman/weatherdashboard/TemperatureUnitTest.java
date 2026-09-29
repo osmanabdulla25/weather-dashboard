@@ -20,4 +20,11 @@ public final class TemperatureUnitTest {
         assertEquals("70.7°F", TemperatureUnit.FAHRENHEIT.format(21.5));
         assertEquals("n/a", TemperatureUnit.CELSIUS.format(Double.NaN));
     }
+
+    private static void testParsesUserInput() {
+        assertEquals(TemperatureUnit.CELSIUS, TemperatureUnit.parse("c"));
+        assertEquals(TemperatureUnit.FAHRENHEIT, TemperatureUnit.parse(" F "));
+        assertEquals(TemperatureUnit.FAHRENHEIT, TemperatureUnit.parse("fahrenheit"));
+        assertThrows(IllegalArgumentException.class, () -> TemperatureUnit.parse("K"));
+    }
 }
