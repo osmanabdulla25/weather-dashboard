@@ -74,3 +74,38 @@ Wed 25/12 | ##########                     1.7°C
 | `fav list`              | List favourite cities                        |
 | `unit C` / `unit F`     | Switch temperature unit                      |
 | `help`, `quit`          | Show help / exit                             |
+
+## Running the tests
+
+The tests use no framework and never touch the network. JSON responses are
+canned strings and HTTP is replaced by a fake `Fetcher`.
+
+```bash
+javac -d out $(find src -name "*.java")
+java -cp out se.osman.weatherdashboard.TestRunner
+```
+
+`TestRunner` exits with status 1 if any test fails, so it works fine in CI.
+
+## Project structure
+
+```text
+src/main/java/se/osman/weatherdashboard/
+  DashboardApp        command-line entry point
+  GeocodingClient     city name -> coordinates
+  WeatherClient       coordinates -> Forecast
+  HttpFetcher         HTTP GET with timeouts (CachingFetcher adds a TTL cache)
+  JsonParser          minimal recursive-descent JSON parser
+  ForecastMapper      JSON -> Forecast / DailyForecast / HourlyReading
+  WeatherStats        aggregations over a forecast
+  AsciiChart          terminal bar chart
+  Favorites           favourite cities stored in a text file
+src/test/java/se/osman/weatherdashboard/
+  TestRunner          runs every test suite
+```
+
+## Credits
+
+Weather data and geocoding by [Open-Meteo.com](https://open-meteo.com/), free
+for non-commercial use and licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
